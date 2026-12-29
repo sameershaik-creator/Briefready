@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -39,6 +39,23 @@ ALLOWED_ORIGINS = [
 ]
 
 app = FastAPI(title="BriefReady API", version="2.0.0")
+
+_SAFE_REWRITTEN_PATH = re.compile(r"^[a-zA-Z0-9_./\-]+$")
+
+
+@app.middleware("http")
+async def restore_vercel_rewritten_path(request: Request, call_next):
+    current_path = request.scope.get("path", "").rstrip("/")
+    rewritten = request.query_params.get("__br_path")
+    if (
+        rewritten
+        and current_path in ("/api/index.py", "/api/index", "/index.py", "")
+        and _SAFE_REWRITTEN_PATH.match(rewritten)
+    ):
+        restored = f"/api/{rewritten.lstrip('/')}"
+        request.scope["path"] = restored
+        request.scope["raw_path"] = restored.encode("ascii")
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,
@@ -542,7 +559,7 @@ async def extract(payload: ExtractRequest):
         )
 
 
-# Local dev static mount (Vercel serves public/ via vercel.json rewrites)
+# Local dev static mount (Vercel serves public/ directly via CDN & vercel.json)
 PUBLIC_DIR = Path(__file__).resolve().parents[1] / "public"
-if PUBLIC_DIR.exists():
+if not os.getenv("VERCEL") and PUBLIC_DIR.exists():
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")
