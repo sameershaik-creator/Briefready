@@ -1,0 +1,4048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Project Brief Review</title>
+  <meta name="description" content="Turn unclear client requests into clear, verified project briefs with deterministic quote-span verification." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F3F5F8;
+      --surface: #FFFFFF;
+      --subtle: #F7F9FC;
+      --border: #DCE2EC;
+      --border-strong: #BAC6D8;
+
+      --ink: #162038;
+      --secondary: #3B4963;
+      --muted: #64748B;
+
+      --brand: #5B4BE8;
+      --brand-hover: #4638CA;
+      --brand-ink: #FFFFFF;
+      --brand-soft: #F0EEFE;
+      --brand-border: #C4BCFA;
+
+      --deep-blue: #1B2447;
+      --deep-blue-mid: #2B3467;
+
+      --confirmed-text: #14532D;
+      --confirmed-bg: #ECFDF5;
+      --confirmed-border: #86CFA7;
+      --confirmed-bar: #16A34A;
+
+      --unclear-text: #92400E;
+      --unclear-bg: #FFFBEB;
+      --unclear-border: #F2C96B;
+      --unclear-bar: #D97706;
+
+      --missing-text: #991B1B;
+      --missing-bg: #FEF2F2;
+      --missing-border: #F3A6A6;
+      --missing-bar: #DC2626;
+
+      --na-text: #475569;
+      --na-bg: #F1F5F9;
+      --na-border: #CBD5E1;
+      --na-bar: #64748B;
+
+      --indigo: #3F3D9E;
+      --indigo-soft: #F0EEFE;
+      --indigo-border: #C4BCFA;
+
+      --radius-xl: 18px;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 22px -12px rgba(27, 36, 71, 0.12);
+      --shadow-md: 0 12px 28px -12px rgba(27, 36, 71, 0.18), 0 2px 8px rgba(15, 23, 42, 0.05);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      max-width: 100%;
+      background:
+        radial-gradient(circle at 12% 0%, #F8FAFC 0%, rgba(248, 250, 252, 0) 48%),
+        radial-gradient(circle at 88% 2%, #ECEFF5 0%, rgba(236, 239, 245, 0) 44%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::placeholder { color: #8391A6; opacity: 1; }
+    select option { background: #FFFFFF; color: #162038; }
+
+    h1, h2, h3, .brand-wordmark, .hero-title, .pane-title, .kpi-value, .ring-num {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Custom subtle scrollbars for internal pane scrolling */
+    .pane-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #C2CDDD transparent;
+    }
+    .pane-scroll::-webkit-scrollbar { width: 6px; }
+    .pane-scroll::-webkit-scrollbar-track { background: transparent; }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #C2CDDD;
+      border-radius: 999px;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* =========================================================================
+       1. TOP NAVIGATION BAR (Steel-Indigo & Blue-Violet)
+       ========================================================================= */
+    .topbar {
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(27, 36, 71, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 2px solid #7C6DF2;
+      box-shadow: 0 4px 18px -8px rgba(27, 36, 71, 0.35);
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1480px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #7C6DF2 0%, #5B4BE8 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(91, 75, 232, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+
+    .brand-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #DDD8FF;
+      background: rgba(124, 109, 242, 0.22);
+      border: 1px solid rgba(165, 155, 255, 0.45);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .how-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(186, 200, 232, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #EEF2FA;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .how-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: #A59BFF;
+    }
+    .how-toggle-btn[aria-expanded="true"] {
+      background: #5B4BE8;
+      color: #FFFFFF;
+      border-color: #B8AEF7;
+    }
+    .how-chevron {
+      transition: transform 200ms var(--ease);
+    }
+    .how-toggle-btn[aria-expanded="true"] .how-chevron {
+      transform: rotate(180deg);
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--confirmed-border);
+      background: var(--confirmed-bg);
+      color: var(--confirmed-text);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .engine-pill.offline {
+      border-color: var(--missing-border);
+      background: var(--missing-bg);
+      color: var(--missing-text);
+    }
+    .engine-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+    .engine-pill.offline .engine-dot {
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+    }
+
+    /* Smooth animated How It Works Drawer */
+    .how-drawer-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 260ms var(--ease);
+      background: var(--surface);
+      border-bottom: 1px solid transparent;
+    }
+    .how-drawer-wrap.open {
+      grid-template-rows: 1fr;
+      border-bottom-color: var(--border);
+    }
+    .how-drawer-inner {
+      overflow: hidden;
+    }
+    .how-drawer-content {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 28px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .how-drawer-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+    }
+    .how-drawer-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .how-drawer-card h3 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .how-drawer-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER (Full-width 1680px, no cramped gutters)
+       ========================================================================= */
+    .shell {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* =========================================================================
+       2. COMPACT VISUAL HERO BANNER
+       ========================================================================= */
+    .hero {
+      background: linear-gradient(135deg, #1B2447 0%, #273261 58%, #3A3A7D 100%);
+      border: 1px solid #41497D;
+      border-radius: 16px;
+      padding: 18px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: center;
+      gap: 28px;
+      box-shadow: 0 12px 28px -14px rgba(27, 36, 71, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(22px, 2.05vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: #FFFFFF;
+      max-width: 560px;
+    }
+    .hero-title .accent { color: #B4ABFF; }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #D2DCF0;
+      max-width: 510px;
+      line-height: 1.48;
+    }
+
+    .hero-step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(196, 210, 240, 0.28);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #F5F7FD;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .hero-step-chip .num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #C4BCFF;
+    }
+    .hero-step-arrow {
+      color: #93A5CC;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Purposeful Animated 3-Card Workflow Visual */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .workflow-cluster {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .workflow-connector {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .flow-dash {
+      stroke: #A59BFF;
+      stroke-width: 1.8;
+      stroke-dasharray: 5 5;
+      animation: flowDash 18s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -120; }
+    }
+
+    .hero-steps {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .wf-card {
+      position: relative;
+      z-index: 1;
+      background: #FFFFFF;
+      border: 1px solid #C8D3E3;
+      border-radius: 11px;
+      padding: 9px 11px;
+      box-shadow: 0 8px 20px -8px rgba(13, 19, 43, 0.38);
+      transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+    }
+    .wf-card:hover {
+      transform: translateY(-3px);
+      border-color: #8F82F6;
+      box-shadow: 0 12px 24px -8px rgba(91, 75, 232, 0.3), 0 4px 10px rgba(27, 36, 71, 0.14);
+    }
+
+    .wf-card-1 { animation: floatCard 5.2s ease-in-out infinite; }
+    .wf-card-2 { animation: floatCard 5.2s ease-in-out 0.9s infinite; }
+    .wf-card-3 { animation: floatCard 5.2s ease-in-out 1.8s infinite; }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .wf-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wf-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .wf-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #DCE4F0;
+    }
+    .wf-bar.hl-green {
+      background: #BBF7D0;
+      border: 1px solid #86EFAC;
+      position: relative;
+      overflow: hidden;
+    }
+    .wf-bar.hl-amber {
+      background: #FDE68A;
+      border: 1px solid #FCD34D;
+      position: relative;
+      overflow: hidden;
+    }
+    .wf-bar.hl-green::after,
+    .wf-bar.hl-amber::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+      transform: translateX(-100%);
+      animation: sweep 3.6s ease-in-out infinite;
+    }
+    .wf-bar.hl-amber::after { animation-delay: 1.2s; }
+    @keyframes sweep {
+      0%, 55% { transform: translateX(-100%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .wf-check-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--confirmed-bg);
+      border: 1px solid var(--confirmed-border);
+      margin-bottom: 5px;
+    }
+    .wf-check-row.amber {
+      background: var(--unclear-bg);
+      border-color: var(--unclear-border);
+    }
+    .wf-check-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--confirmed-bar);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wf-check-row.amber .wf-check-dot { background: var(--unclear-bar); }
+
+    /* =========================================================================
+       3. 4 HORIZONTAL LIVE KPI STRIP CARDS
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .kpi-card:nth-child(1) { border-top-color: #16A34A; }
+    .kpi-card:nth-child(2) { border-top-color: #D97706; }
+    .kpi-card:nth-child(3) { border-top-color: #DC2626; }
+    .kpi-card:nth-child(4) { border-top-color: #5B4BE8; }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon.green { background: var(--confirmed-bg); color: var(--confirmed-bar); border: 1px solid var(--confirmed-border); }
+    .kpi-icon.amber { background: var(--unclear-bg); color: var(--unclear-bar); border: 1px solid var(--unclear-border); }
+    .kpi-icon.rose { background: var(--missing-bg); color: var(--missing-bar); border: 1px solid var(--missing-border); }
+    .kpi-icon.blue { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); }
+
+    .kpi-meta { min-width: 0; }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       4. STRICT HORIZONTAL 3-COLUMN SIDE-BY-SIDE WORKBENCH
+       ========================================================================= */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(310px, 0.96fr) minmax(400px, 1.34fr) minmax(335px, 1.06fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pane {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 14px 20px;
+      min-height: 56px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      flex-shrink: 0;
+      background: #F8FAFC;
+    }
+    .workbench > .pane:nth-child(1) > .pane-header { background: #F8FAFC; border-bottom-color: var(--border); }
+    .workbench > .pane:nth-child(2) > .pane-header { background: #F8FAFC; border-bottom-color: var(--border); }
+    .workbench > .pane:nth-child(3) > .pane-header { background: #F8FAFC; border-bottom-color: var(--border); }
+
+    .pane-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-badge.blue { background: #5B4BE8; }
+    .step-badge.emerald { background: #16A34A; }
+    .step-badge.indigo { background: #2B3467; }
+
+    .pane-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pane-body {
+      flex: 1;
+      min-height: 0;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pane-footer {
+      padding: 15px 20px;
+      border-top: 1px solid var(--border);
+      background: #F8FAFC;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease), transform 100ms var(--ease);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #6B5CEF 0%, #4E3FD4 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(91, 75, 232, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #5B4BE8 0%, #4032B8 100%);
+      box-shadow: 0 4px 16px rgba(91, 75, 232, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--secondary);
+      padding: 5px 10px;
+      min-height: 30px;
+      font-size: 12.5px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: #EDF1F7;
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      min-height: 30px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 999px;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =========================================================================
+       COLUMN 1 — CLIENT REQUEST
+       ========================================================================= */
+    .pane1-status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .pane1-status-pill.verified {
+      background: var(--confirmed-bg);
+      border-color: var(--confirmed-border);
+      color: var(--confirmed-text);
+    }
+    .pane1-status-pill.stale {
+      background: var(--unclear-bg);
+      border-color: var(--unclear-border);
+      color: var(--unclear-text);
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-banner.amber {
+      background: var(--unclear-bg);
+      border: 1px solid var(--unclear-border);
+      color: var(--unclear-text);
+    }
+    .alert-banner.rose {
+      background: var(--missing-bg);
+      border: 1px solid var(--missing-border);
+      color: var(--missing-text);
+    }
+
+    .input-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .req-textarea {
+      flex: none;
+      width: 100%;
+      min-height: 124px;
+      height: auto;
+      padding: 15px 17px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.65;
+      resize: none;
+      overflow-y: hidden;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .req-textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(91, 75, 232, 0.16);
+    }
+
+    .hl-surface {
+      flex: 0 1 auto;
+      min-height: 112px;
+      max-height: 440px;
+      padding: 15px 17px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+      transition: border-color 140ms var(--ease);
+    }
+    .hl-surface:hover { border-color: var(--brand); }
+
+    .hl-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .hl-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hl-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+    .swatch.green { background: #DCFCE7; border: 1px solid #16A34A; }
+    .swatch.amber { background: #FEF3C7; border: 1px solid #D97706; }
+
+    mark.ev-mark {
+      padding: 1px 4px;
+      border-radius: 5px;
+      color: #162038;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    mark.ev-confirmed {
+      background: #DCFCE7;
+      border-bottom: 1.5px solid #16A34A;
+    }
+    mark.ev-unclear {
+      background: #FEF3C7;
+      border-bottom: 1.5px solid #D97706;
+    }
+    mark.ev-mark.is-pulsing {
+      background: #DDD8FF !important;
+      color: #162038;
+      box-shadow: 0 0 0 2px #5B4BE8;
+    }
+
+    .pane1-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .shortcut-kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--secondary);
+    }
+
+    /* Example Request Presets (2x2 Grid — Triggers Live Gemini Analysis) */
+    .examples-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .examples-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .examples-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .example-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease), transform 100ms var(--ease);
+    }
+    .example-btn:hover {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+      transform: translateY(-1px);
+    }
+    .example-btn:active { transform: scale(0.98); }
+    .example-btn strong {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .example-btn span {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       COLUMN 2 — EXTRACTED REQUIREMENTS & GAPS
+       ========================================================================= */
+    .filter-bar {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: #EEF2F7;
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .filter-btn:hover { color: var(--ink); }
+    .filter-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .empty-cat-card {
+      padding: 16px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty-cat-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .empty-cat-intro strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .empty-cat-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .empty-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .empty-cat-pill {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+    .empty-cat-pill.is-wide { grid-column: 1 / -1; }
+    .empty-cat-dot {
+      width: 7px;
+      height: 7px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: var(--brand);
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+    .empty-cat-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .empty-cat-meta strong { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .empty-cat-meta span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+    .empty-legend-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .legend-chip i { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+    .legend-chip.confirmed { background: var(--confirmed-bg); border-color: var(--confirmed-border); color: var(--confirmed-text); }
+    .legend-chip.unclear { background: var(--unclear-bg); border-color: var(--unclear-border); color: var(--unclear-text); }
+    .legend-chip.missing { background: var(--missing-bg); border-color: var(--missing-border); color: var(--missing-text); }
+
+    /* Shimmer loading skeletons */
+    .skeleton-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skeleton-card {
+      height: 92px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #DDE6F2 25%, #C9D7EA 50%, #DDE6F2 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Requirement Cards (Crisp White Cards with Bold Status Left Accent Bar) */
+    .req-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: 12px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      animation: cardEnter 220ms var(--ease) both;
+      transition: box-shadow 160ms var(--ease), border-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+    .req-card:hover {
+      box-shadow: 0 8px 20px -8px rgba(27, 36, 71, 0.14);
+      transform: translateY(-1px);
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .req-card.status-confirmed { border-color: var(--confirmed-border); border-left-color: var(--confirmed-bar); }
+    .req-card.status-unclear { border-color: var(--unclear-border); border-left-color: var(--unclear-bar); }
+    .req-card.status-missing { border-color: var(--missing-border); border-left-color: var(--missing-bar); }
+    .req-card.status-not_applicable { border-color: var(--border); border-left-color: var(--na-bar); background: #F8FAFC; }
+    .req-card.is-pulsing { box-shadow: 0 0 0 3px rgba(91, 75, 232, 0.32); }
+
+    .req-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 15px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+    }
+    .req-card.status-confirmed .req-top { background: #ECFDF5; border-bottom-color: #C7EBD6; }
+    .req-card.status-unclear .req-top { background: #FFFBEB; border-bottom-color: #F6DF9C; }
+    .req-card.status-missing .req-top { background: #FEF2F2; border-bottom-color: #F6CACA; }
+
+    .req-cat-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .req-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .req-card.status-confirmed .req-status-dot { background: var(--confirmed-bar); }
+    .req-card.status-unclear .req-status-dot { background: var(--unclear-bar); }
+    .req-card.status-missing .req-status-dot { background: var(--missing-bar); }
+    .req-card.status-not_applicable .req-status-dot { background: var(--na-bar); }
+
+    .req-cat {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .req-body-pad {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Single Decluttered Color-Coded Interactive Status Pill */
+    .status-select {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      outline: none;
+      transition: filter 140ms var(--ease);
+    }
+    .status-select:hover { filter: brightness(0.96); }
+    .status-select.confirmed { background: var(--confirmed-bg); border-color: var(--confirmed-border); color: var(--confirmed-text); }
+    .status-select.unclear { background: var(--unclear-bg); border-color: var(--unclear-border); color: var(--unclear-text); }
+    .status-select.missing { background: var(--missing-bg); border-color: var(--missing-border); color: var(--missing-text); }
+    .status-select.not_applicable { background: var(--na-bg); border-color: var(--na-border); color: var(--na-text); }
+
+    .req-finding {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .quote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #F4F6FA;
+      border: 1px solid #DCE2EC;
+      border-left: 3px solid #2B3467;
+    }
+
+    .quote-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .jump-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--confirmed-border);
+      background: var(--confirmed-bg);
+      color: var(--confirmed-text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease);
+    }
+    .jump-badge:hover { background: #CCF0DC; }
+    .jump-badge.approx {
+      border-color: var(--unclear-border);
+      background: var(--unclear-bg);
+      color: var(--unclear-text);
+    }
+
+    .unverified-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--missing-border);
+      background: var(--missing-bg);
+      color: var(--missing-text);
+      white-space: nowrap;
+    }
+
+    .req-meta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 4px;
+    }
+    .req-line {
+      font-size: 12.5px;
+      color: var(--secondary);
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .req-tag-mini {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: #DFE8F4;
+      color: #334366;
+    }
+    .req-tag-mini.action {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .extra-divider {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Column 2 Pinned Footer — Deep Steel-Indigo Coverage Bar */
+    .workbench > .pane:nth-child(2) > .pane-footer {
+      background: linear-gradient(180deg, #1B2447 0%, #26315E 100%);
+      border-top: 2px solid #7C6DF2;
+      padding: 16px 22px;
+    }
+    .cov-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+    #cov-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(124, 109, 242, 0.22);
+      border: 1px solid rgba(180, 171, 255, 0.5);
+      color: #E8E4FF;
+    }
+    .cov-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+    .cov-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C6DF2 0%, #22C55E 100%);
+      transition: width 350ms var(--ease);
+    }
+    .lexicon-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #D2DCF0;
+    }
+    .lex-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--unclear-bg);
+      border: 1px solid var(--unclear-border);
+      color: var(--unclear-text);
+    }
+
+    /* =========================================================================
+       COLUMN 3 — PROJECT READINESS, QUESTIONS & REPLY
+       ========================================================================= */
+    .readiness-block {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .readiness-row {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      align-items: center;
+      gap: 18px;
+    }
+    .readiness-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto;
+    }
+    .ring-svg {
+      width: 112px;
+      height: 112px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: #E6ECF4;
+      stroke-width: 12;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: #CBD5E1;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 358.14;
+      stroke-dashoffset: 358.14;
+      transition: stroke-dashoffset 480ms var(--ease), stroke 220ms ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 8px;
+      gap: 3px;
+    }
+    .ring-num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .ring-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .ring-tag.is-ready { background: var(--confirmed-bg); color: var(--confirmed-text); }
+    .ring-tag.is-clarify { background: var(--unclear-bg); color: var(--unclear-text); }
+    .ring-tag.is-risk { background: var(--missing-bg); color: var(--missing-text); }
+
+    .score-popover {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      left: 16px;
+      z-index: 20;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #1B2447;
+      border: 1px solid #454E85;
+      color: #F4F7FD;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(27, 36, 71, 0.35);
+    }
+    .score-popover.open { display: block; }
+
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+    .mini-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .mini-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #D5E0EE;
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #BAC6D9;
+      transition: width 420ms var(--ease), background-color 220ms ease;
+    }
+
+    .tabs-bar-wrap {
+      padding: 12px 20px 0;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .tabs-rail {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 3px;
+      border-radius: 10px;
+      background: #CFDCEE;
+      border: 1px solid var(--border);
+    }
+    .tabs-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      height: calc(100% - 6px);
+      border-radius: 7px;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      transition: transform 220ms var(--ease);
+      pointer-events: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms var(--ease);
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--brand); }
+
+    .tab-panel {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-group-title {
+      margin-bottom: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .status-pill.confirmed { background: var(--confirmed-bg); border-color: var(--confirmed-border); color: var(--confirmed-text); }
+    .status-pill.unclear { background: var(--unclear-bg); border-color: var(--unclear-border); color: var(--unclear-text); }
+    .status-pill.missing { background: var(--missing-bg); border-color: var(--missing-border); color: var(--missing-text); }
+    .status-pill.not_applicable { background: var(--na-bg); border-color: var(--na-border); color: var(--na-text); }
+
+    .q-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .q-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .q-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+      flex-shrink: 0;
+    }
+    .q-cat-chip {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+    .q-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .q-why {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Tab 2: Spacious Client Reply */
+    .tone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tone-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: #CFDCEE;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .tone-btn {
+      border: none;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 140ms var(--ease);
+    }
+    .tone-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(27, 36, 71, 0.14);
+    }
+
+    .reply-textarea {
+      flex: none;
+      width: 100%;
+      min-height: 76px;
+      height: auto;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.65;
+      resize: none;
+      overflow-y: hidden;
+    }
+    .reply-textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(91, 75, 232, 0.16);
+    }
+
+    .reply-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Tab 3: Brief & Checklist */
+    .brief-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .brief-field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .tbc-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--unclear-bg);
+      border: 1px solid var(--unclear-border);
+      color: var(--unclear-text);
+      flex-shrink: 0;
+    }
+    .brief-input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .brief-input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--brand);
+    }
+
+    .deliv-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      margin-bottom: 7px;
+      min-width: 0;
+    }
+    .deliv-row input { margin-top: 3px; accent-color: var(--confirmed-bar); flex-shrink: 0; }
+    .deliv-row span { min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.45; }
+
+    .empty-box {
+      padding: 22px 16px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--secondary);
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    /* Native Dialogs (Expand Composer & Clear Confirm) */
+    dialog.app-dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0;
+      width: min(760px, 92vw);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    dialog.app-dialog::backdrop {
+      background: rgba(27, 36, 71, 0.5);
+      backdrop-filter: blur(4px);
+    }
+    .dialog-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dialog-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dialog-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    #toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1B2447;
+      color: #FFFFFF;
+      border: 1px solid #7C6DF2;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(27, 36, 71, 0.35);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Quick Action Buttons inside Column 3 */
+    .readiness-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .ra-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 110ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .ra-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .ra-btn.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .ra-left { display: inline-flex; align-items: center; gap: 9px; }
+    .ra-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+    }
+    .ra-btn.is-active .ra-count,
+    .ra-btn:hover .ra-count {
+      background: #EEECFD;
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    /* Full-Width Spacious Action Studio Card (Questions, Reply, Brief) */
+    .studio-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .studio-head {
+      padding: 16px 24px;
+      border-bottom: 2px solid #7C6DF2;
+      background: linear-gradient(135deg, #1B2447 0%, #26315E 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .studio-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .studio-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(196, 210, 240, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E9F7;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .studio-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #B4ABFF;
+      color: #FFFFFF;
+    }
+    .studio-tab-btn.active {
+      background: linear-gradient(180deg, #6B5CEF 0%, #4E3FD4 100%);
+      border-color: #B8AEF7;
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(91, 75, 232, 0.42);
+    }
+    .studio-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #EEF2FA;
+    }
+    .studio-tab-btn.active .studio-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+    .studio-head .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(196, 210, 240, 0.36);
+      color: #FFFFFF;
+    }
+    .studio-head .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #B4ABFF;
+      color: #FFFFFF;
+    }
+    .studio-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .studio-q-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .studio-brief-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .studio-brief-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .studio-deliv-card {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .studio-deliv-card h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .studio-card .q-item { margin-bottom: 0; padding: 14px 16px; gap: 12px; min-width: 0; }
+    .studio-card .reply-textarea {
+      flex: none;
+      min-height: 92px;
+      height: auto;
+      resize: none;
+      overflow-y: hidden;
+      font-size: 14.5px;
+      line-height: 1.7;
+      padding: 18px 20px;
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+    .pane-reason-line {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--secondary);
+      line-height: 1.48;
+    }
+    .pane-quote-note {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-top: 7px;
+      margin-top: 2px;
+      border-top: 1px solid #E6ECF4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pane-readiness-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      flex: none;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane-readiness-body .mini-bars { gap: 9px; }
+    .pane-readiness-body .mini-bar-top { font-size: 12px; }
+    .pane-readiness-body .mini-bar-track { height: 6px; background: #E9EEF5; }
+    .pane-readiness-body .pane-reason-line { margin-top: 12px; font-size: 12.5px; line-height: 1.45; }
+    .pane-readiness-body .readiness-actions { gap: 8px; margin-top: 0; padding-top: 14px; }
+    .pane-readiness-body .ra-btn { padding: 11px 14px; font-size: 13px; border-radius: 10px; background: #F8FAFC; }
+    .blocker-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+    }
+    .blocker-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .blocker-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .blocker-item:hover {
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
+    }
+    .blocker-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .blocker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .blocker-dot.unclear { background: var(--unclear-bar); }
+    .blocker-dot.missing { background: var(--missing-bar); }
+    .blocker-dot.confirmed { background: var(--confirmed-bar); }
+    .blocker-text { min-width: 0; flex: 1; }
+    .blocker-text strong { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .blocker-text span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .blocker-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .blocker-pill.missing { background: var(--missing-bg); color: var(--missing-text); border: 1px solid var(--missing-border); }
+    .blocker-pill.unclear { background: var(--unclear-bg); color: var(--unclear-text); border: 1px solid var(--unclear-border); }
+    .blocker-clear {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--confirmed-text);
+      padding: 4px 2px;
+    }
+    #action-studio { scroll-margin-top: 84px; }
+    .workbench > .pane { height: auto; min-height: 0; align-self: start; }
+    .workbench > .pane:nth-child(2) { max-height: 780px; }
+    #raw-input { max-height: 440px; }
+    #expand-textarea { overflow-y: hidden; resize: none; }
+    .readiness-actions { margin-top: 0; }
+
+    /* =========================================================================
+       RESPONSIVE (placed LAST so mobile/tablet overrides always win cascade)
+       ========================================================================= */
+    @media (max-width: 1179px) {
+      .hero { grid-template-columns: 1fr; padding: 24px; gap: 22px; }
+      .hero-visual { justify-content: flex-start; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workbench { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .workbench > .pane:last-child { grid-column: 1 / -1; }
+      .workbench > .pane,
+      .workbench > .pane:nth-child(2) { height: auto; min-height: 0; max-height: none; }
+      .how-drawer-content { grid-template-columns: 1fr; }
+      .studio-brief-grid { grid-template-columns: 1fr; }
+      .studio-q-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .topbar { height: 58px; }
+      .topbar-inner, .shell { padding-left: 14px; padding-right: 14px; }
+      .shell { padding-top: 14px; padding-bottom: 32px; gap: 16px; }
+      .brand-wordmark { font-size: 16px; }
+      .hero { padding: 18px 16px; gap: 18px; border-radius: 14px; }
+      .hero-title { font-size: 22px; line-height: 1.2; }
+      .hero-sub { font-size: 13.5px; }
+      .hero-steps { gap: 6px; }
+      .hero-step-chip { font-size: 11.5px; padding: 4px 9px; }
+      .workflow-cluster { grid-template-columns: 1fr; gap: 10px; max-width: none; }
+      .workflow-connector { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 12px 13px; gap: 10px; border-radius: 12px; }
+      .kpi-icon { width: 34px; height: 34px; border-radius: 9px; }
+      .kpi-label { font-size: 11.5px; line-height: 1.2; }
+      .kpi-value { font-size: 19px; }
+      .workbench { grid-template-columns: 1fr; gap: 16px; }
+      .workbench > .pane:last-child { grid-column: auto; }
+      .pane-header, .pane-body, .pane-footer, .pane-readiness-body { padding: 14px 16px; }
+      .pane-title { white-space: normal; }
+      .filter-bar { width: 100%; }
+      .examples-grid { grid-template-columns: 1fr; }
+      .example-btn span { white-space: normal; }
+      .empty-cat-grid { grid-template-columns: 1fr; }
+      .empty-cat-pill.is-wide { grid-column: auto; }
+      .readiness-row { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+      .mini-bars { width: 100%; }
+      .pane-readiness-body .ra-btn { min-height: 44px; }
+      #btn-analyze { min-height: 44px !important; }
+      .studio-head { padding: 14px 16px; gap: 10px; }
+      .studio-tabs { width: 100%; gap: 8px; }
+      .studio-tab-btn { flex: 1 1 100%; width: 100%; justify-content: center; padding: 9px 14px; }
+      .studio-head .btn-secondary { width: 100%; }
+      .studio-body { padding: 16px; gap: 14px; }
+      .studio-brief-grid,
+      .studio-brief-fields,
+      .studio-q-grid { grid-template-columns: 1fr; gap: 12px; }
+      .studio-deliv-card { padding: 13px; }
+      .tone-row { gap: 10px; }
+      .reply-actions { flex-wrap: wrap; }
+      .reply-actions .btn { flex: 1 1 auto; }
+      .pane1-footer-meta { flex-wrap: wrap; }
+      .pane1-footer-meta .shortcut-kbd,
+      .pane1-footer-meta > span:last-child { display: none; }
+      .req-textarea, .brief-input, .reply-textarea { font-size: 16px; }
+      .studio-card .reply-textarea { font-size: 16px; padding: 14px 15px; }
+      dialog.app-dialog { width: 94vw; }
+    }
+
+    @media (max-width: 359px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. TOP NAVIGATION BAR (56px, sticky frosted white)
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#" class="brand-link" aria-label="BriefReady Home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="m9 15 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark">BriefReady</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-how-toggle" type="button" class="how-toggle-btn" aria-expanded="false" aria-controls="how-drawer">
+          <span>How It Works</span>
+          <svg class="how-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Smooth Animated 3-Step Horizontal Drawer -->
+  <div id="how-drawer" class="how-drawer-wrap" aria-hidden="true">
+    <div class="how-drawer-inner">
+      <div class="how-drawer-content">
+        <div class="how-drawer-card">
+          <span class="how-drawer-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </span>
+          <div>
+            <h3>01 — Paste Message</h3>
+            <p>Paste any WhatsApp chat, email, or rough client note.</p>
+          </div>
+        </div>
+        <div class="how-drawer-card">
+          <span class="how-drawer-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <div>
+            <h3>02 — Check Every Quote</h3>
+            <p>Every confirmed item is matched to the client's exact words.</p>
+          </div>
+        </div>
+        <div class="how-drawer-card">
+          <span class="how-drawer-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>
+            </svg>
+          </span>
+          <div>
+            <h3>03 — Send a Clear Reply</h3>
+            <p>Pick open questions, tune your reply, and export the brief.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+
+    <!-- =====================================================================
+         2. COMPACT VISUAL HERO BANNER
+         ===================================================================== -->
+    <section class="hero" aria-label="BriefReady Overview">
+      <div>
+        <h1 class="hero-title">Turn unclear client requests into <span class="accent">clear project briefs.</span></h1>
+        <p class="hero-sub">Paste a messy message. See what's confirmed, unclear, or missing — tied to the exact quote.</p>
+
+        <div class="hero-steps" aria-label="Three-step workflow">
+          <span class="hero-step-chip"><span class="num">01</span> Paste Message</span>
+          <span class="hero-step-arrow" aria-hidden="true">→</span>
+          <span class="hero-step-chip"><span class="num">02</span> Check Quotes</span>
+          <span class="hero-step-arrow" aria-hidden="true">→</span>
+          <span class="hero-step-chip"><span class="num">03</span> Send Reply</span>
+        </div>
+      </div>
+
+      <!-- Purposeful Animated 3-Card Workflow Cluster -->
+      <div class="hero-visual" aria-hidden="true">
+        <div class="workflow-cluster">
+          <svg class="workflow-connector" viewBox="0 0 560 110" preserveAspectRatio="none">
+            <line x1="150" y1="55" x2="410" y2="55" class="flow-dash" />
+          </svg>
+
+          <!-- Mini Card 1 -->
+          <div class="wf-card wf-card-1">
+            <div class="wf-label"><span>Raw Message</span></div>
+            <div class="wf-lines">
+              <div class="wf-bar" style="width:92%;"></div>
+              <div class="wf-bar" style="width:74%;"></div>
+              <div class="wf-bar" style="width:86%;"></div>
+              <div class="wf-bar" style="width:58%;"></div>
+            </div>
+          </div>
+
+          <!-- Mini Card 2 -->
+          <div class="wf-card wf-card-2">
+            <div class="wf-label"><span>Quote Check</span></div>
+            <div class="wf-lines">
+              <div class="wf-bar hl-green" style="width:88%;"></div>
+              <div class="wf-bar" style="width:65%;"></div>
+              <div class="wf-bar hl-amber" style="width:78%;"></div>
+              <div class="wf-bar hl-green" style="width:62%;"></div>
+            </div>
+          </div>
+
+          <!-- Mini Card 3 -->
+          <div class="wf-card wf-card-3">
+            <div class="wf-label"><span>Verified Brief</span></div>
+            <div class="wf-check-row">
+              <span class="wf-check-dot">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div class="wf-bar" style="width:75%;background:#86CFA7;height:5px;"></div>
+            </div>
+            <div class="wf-check-row amber" style="margin-bottom:0;">
+              <span class="wf-check-dot">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <div class="wf-bar" style="width:60%;background:#F1C766;height:5px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. 4 HORIZONTAL LIVE KPI STRIP CARDS (ZERO HARDCODED COUNTS)
+         ===================================================================== -->
+    <section class="kpi-grid" aria-label="Live Analysis Metrics">
+      <div class="kpi-card">
+        <span class="kpi-icon green" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <div class="kpi-meta">
+          <div class="kpi-label">Confirmed</div>
+          <div id="kpi-confirmed" class="kpi-value mono">—</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-icon amber" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <div class="kpi-meta">
+          <div class="kpi-label">Needs Clarification</div>
+          <div id="kpi-unclear" class="kpi-value mono">—</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-icon rose" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <div class="kpi-meta">
+          <div class="kpi-label">Missing</div>
+          <div id="kpi-missing" class="kpi-value mono">—</div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-icon blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div class="kpi-meta">
+          <div class="kpi-label">Quotes Matched</div>
+          <div id="kpi-quotes" class="kpi-value mono">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. STRICT HORIZONTAL 3-COLUMN SIDE-BY-SIDE WORKBENCH
+         ===================================================================== -->
+    <section class="workbench" aria-label="Three-column BriefReady workbench">
+
+      <!-- ===================================================================
+           COLUMN 1 — CLIENT REQUEST (LEFT PANE)
+           =================================================================== -->
+      <article class="pane" aria-label="Client Request">
+        <div class="pane-header">
+          <div class="pane-title-wrap">
+            <span class="step-badge blue mono">1</span>
+            <h2 class="pane-title">Client Request</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="pane1-status" class="pane1-status-pill hidden"></span>
+            <button id="btn-clear" type="button" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="pane-body">
+          <div id="stale-banner" class="alert-banner amber" role="status">
+            <span>Message edited — click Analyze Request to update results.</span>
+          </div>
+
+          <div id="error-banner" class="alert-banner rose" role="alert">
+            <span id="error-text"></span>
+            <button id="btn-retry" type="button" class="btn btn-secondary btn-sm hidden">Retry</button>
+          </div>
+
+          <div class="input-stage">
+            <label for="raw-input" class="sr-only">Client request text</label>
+            <textarea
+              id="raw-input"
+              class="req-textarea pane-scroll"
+              maxlength="8000"
+              placeholder="Paste a client's WhatsApp message, email, or note..."
+            ></textarea>
+
+            <div
+              id="hl-surface"
+              class="hl-surface pane-scroll hidden"
+              tabindex="0"
+              role="button"
+              aria-label="Evidence-highlighted client message. Click to edit."
+            ></div>
+
+            <div id="hl-hint-bar" class="hl-hint-bar hidden">
+              <span>Click text to edit</span>
+              <span class="hl-legend">
+                <span><i class="swatch green"></i>Confirmed</span>
+                <span><i class="swatch amber"></i>Clarify</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane-footer">
+          <div class="pane1-footer-meta">
+            <span id="char-counter" class="mono">0 / 8,000 characters</span>
+            <span><kbd class="shortcut-kbd">Ctrl</kbd>+<kbd class="shortcut-kbd">Enter</kbd></span>
+          </div>
+          <button id="btn-analyze" type="button" class="btn btn-primary" style="width:100%;min-height:42px;">
+            <span id="analyze-spinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="analyze-label">Analyze Request</span>
+          </button>
+
+          <!-- Clickable Example Request Presets (Runs Live Gemini API — Zero Hardcoded Outputs) -->
+          <div class="examples-wrap">
+            <div class="examples-head">
+              <span>Try an example</span>
+            </div>
+            <div id="examples-grid" class="examples-grid">
+              <button type="button" class="example-btn" data-example="restaurant">
+                <strong>Restaurant Website</strong>
+                <span>Ordering, booking, 50k INR</span>
+              </button>
+              <button type="button" class="example-btn" data-example="app">
+                <strong>Vague App One-Liner</strong>
+                <span>Like Swiggy for Pune tiffins</span>
+              </button>
+              <button type="button" class="example-btn" data-example="petstore">
+                <strong>Urgent Pet Store</strong>
+                <span>24hrs deadline, 8 pages</span>
+              </button>
+              <button type="button" class="example-btn" data-example="cafe">
+                <strong>Hinglish Cafe QR</strong>
+                <span>QR menu + kitchen screen</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;">
+            Analyzed live · Nothing saved
+          </div>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           COLUMN 2 — EXTRACTED REQUIREMENTS & GAPS (CENTER PANE)
+           =================================================================== -->
+      <article class="pane" aria-label="Scope and Gaps">
+        <div class="pane-header" style="flex-wrap:wrap;">
+          <div class="pane-title-wrap">
+            <span class="step-badge emerald mono">2</span>
+            <h2 class="pane-title">Scope &amp; Gaps</h2>
+          </div>
+
+          <div id="filter-bar" class="filter-bar" role="tablist" aria-label="Filter requirements">
+            <button type="button" class="filter-btn active" data-filter="all">All (<span id="cnt-all">0</span>)</button>
+            <button type="button" class="filter-btn" data-filter="confirmed">Confirmed (<span id="cnt-confirmed">0</span>)</button>
+            <button type="button" class="filter-btn" data-filter="unclear">Unclear (<span id="cnt-unclear">0</span>)</button>
+            <button type="button" class="filter-btn" data-filter="missing">Missing (<span id="cnt-missing">0</span>)</button>
+            <button type="button" class="filter-btn" data-filter="not_applicable">N/A (<span id="cnt-na">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="pane2-scroll" class="pane-body pane-scroll">
+          <!-- Informative Balanced Empty State (Static category guide — zero fake counts) -->
+          <div id="pane2-empty" class="empty-cat-card">
+            <div class="empty-cat-intro">
+              <strong>7 areas checked in every request</strong>
+              <p>Paste a message and click <strong>Analyze Request</strong> to audit each topic against the client's exact wording.</p>
+            </div>
+            <div class="empty-cat-grid">
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Pages / Scope</strong><span>Pages, sections &amp; boundaries</span></span></div>
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Core Features</strong><span>Flows, actions &amp; integrations</span></span></div>
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Copy / Images</strong><span>Text, photos &amp; brand assets</span></span></div>
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Target Deadline</strong><span>Dates &amp; when the clock starts</span></span></div>
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Budget / Revisions</strong><span>Amount, currency &amp; rounds</span></span></div>
+              <div class="empty-cat-pill"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Hosting / Domain</strong><span>Launch setup &amp; ownership</span></span></div>
+              <div class="empty-cat-pill is-wide"><span class="empty-cat-dot" aria-hidden="true"></span><span class="empty-cat-meta"><strong>Definition of Done</strong><span>Acceptance rules &amp; what counts as complete at launch</span></span></div>
+            </div>
+            <div class="empty-legend-strip" aria-label="Status key">
+              <span>Labeled as:</span>
+              <span class="legend-chip confirmed"><i></i>Confirmed</span>
+              <span class="legend-chip unclear"><i></i>Needs Clarification</span>
+              <span class="legend-chip missing"><i></i>Missing</span>
+            </div>
+          </div>
+
+          <!-- Shimmer Loading Skeleton -->
+          <div id="pane2-loading" class="skeleton-stack hidden" aria-label="Analyzing requirements">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+
+          <!-- Populated Cards -->
+          <div id="pane2-results" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+            <div id="cat-cards" style="display:flex;flex-direction:column;gap:13px;"></div>
+            <div id="extra-wrap" class="hidden" style="display:flex;flex-direction:column;gap:13px;">
+              <div class="extra-divider">Additional Extracted Requirements</div>
+              <div id="extra-cards" style="display:flex;flex-direction:column;gap:13px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned Column 2 Footer (shown once analysis runs) -->
+        <div id="pane2-footer" class="pane-footer hidden">
+          <div class="cov-top">
+            <span>Topics Covered</span>
+            <span id="cov-label" class="mono">0 / 7 covered</span>
+          </div>
+          <div class="cov-track">
+            <div id="cov-fill" class="cov-fill"></div>
+          </div>
+          <div id="lexicon-row" class="lexicon-row hidden"></div>
+        </div>
+      </article>
+
+      <!-- ===================================================================
+           COLUMN 3 — PROJECT READINESS (RIGHT PANE — CLEAN & UNCLUTTERED)
+           =================================================================== -->
+      <article class="pane" aria-label="Project Readiness">
+        <div class="pane-header">
+          <div class="pane-title-wrap">
+            <span class="step-badge indigo mono">3</span>
+            <h2 class="pane-title">Project Readiness</h2>
+          </div>
+          <button id="btn-score-info" type="button" class="btn btn-ghost btn-sm" aria-expanded="false">How score works</button>
+        </div>
+
+        <div class="pane-readiness-body">
+          <div id="score-popover" class="score-popover" role="tooltip">
+            <strong>How the score works:</strong><br/>
+            Only the 7 core topics count (N/A is skipped).<br/>
+            <strong>Confirmed</strong> = 100% · <strong>Clarify</strong> = 25% · <strong>Missing</strong> = 0%<br/>
+            Quote matching is shown separately — a 100% match doesn't mean scope is ready.
+          </div>
+
+          <div>
+            <div class="readiness-eyebrow">Scope Readiness · Core Topics</div>
+            <div class="readiness-row">
+              <div id="ring-wrap" class="ring-wrap" role="img" aria-label="Project Readiness: Waiting for analysis">
+                <svg class="ring-svg" viewBox="0 0 138 138" aria-hidden="true" focusable="false">
+                  <circle class="ring-bg" cx="69" cy="69" r="57" />
+                  <circle id="ring-fg" class="ring-fg" cx="69" cy="69" r="57" />
+                </svg>
+                <div class="ring-center tabular">
+                  <span id="ring-num" class="ring-num mono">—</span>
+                  <span id="ring-tag" class="ring-tag">Waiting</span>
+                </div>
+              </div>
+
+              <div class="mini-bars">
+                <div class="mini-bar-row">
+                  <div class="mini-bar-top"><span>Confirmed</span><span id="mb-confirmed-val" class="mono">—</span></div>
+                  <div class="mini-bar-track"><div id="mb-confirmed-fill" class="mini-bar-fill"></div></div>
+                </div>
+                <div class="mini-bar-row">
+                  <div class="mini-bar-top"><span>Needs Clarification</span><span id="mb-clarify-val" class="mono">—</span></div>
+                  <div class="mini-bar-track"><div id="mb-clarify-fill" class="mini-bar-fill"></div></div>
+                </div>
+                <div class="mini-bar-row">
+                  <div class="mini-bar-top"><span>Missing</span><span id="mb-missing-val" class="mono">—</span></div>
+                  <div class="mini-bar-track"><div id="mb-missing-fill" class="mini-bar-fill"></div></div>
+                </div>
+                <div class="pane-quote-note">
+                  <span>Quotes verified</span>
+                  <span id="mb-quotes-text" class="mono">—</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="readiness-reason" class="pane-reason-line">
+              Analyze a message to see what's ready and what's missing.
+            </div>
+          </div>
+
+          <div id="readiness-blockers" class="blocker-panel hidden" aria-label="Open items"></div>
+
+          <div class="readiness-actions" aria-label="Open follow-up workspace">
+            <button type="button" class="ra-btn is-active" data-jump-tab="questions">
+              <span class="ra-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Client Questions
+              </span>
+              <span id="ra-cnt-q" class="ra-count">0</span>
+            </button>
+
+            <button type="button" class="ra-btn" data-jump-tab="reply">
+              <span class="ra-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Client Reply
+              </span>
+              <span aria-hidden="true" style="font-size:13px;">↓</span>
+            </button>
+
+            <button type="button" class="ra-btn" data-jump-tab="brief">
+              <span class="ra-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Brief &amp; Checklist
+              </span>
+              <span id="ra-cnt-deliv" class="ra-count">0</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================================
+         5. FULL-WIDTH SPACIOUS QUESTIONS, REPLY & BRIEF SECTION
+         ===================================================================== -->
+    <section id="action-studio" class="studio-card" aria-label="Client Questions, Reply, and Brief">
+      <div class="studio-head">
+        <div class="studio-tabs" role="tablist" aria-label="Output views">
+          <button type="button" class="studio-tab-btn active" data-tab="questions" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Client Questions
+            <span id="st-cnt-q" class="studio-badge">0</span>
+          </button>
+
+          <button type="button" class="studio-tab-btn" data-tab="reply" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Client Reply
+          </button>
+
+          <button type="button" class="studio-tab-btn" data-tab="brief" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Brief &amp; Checklist
+            <span id="st-cnt-deliv" class="studio-badge">0</span>
+          </button>
+        </div>
+
+        <button id="btn-export-md-2" type="button" class="btn btn-secondary btn-sm" disabled>Export Brief (.md)</button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div id="pane3-loading" class="studio-body hidden">
+        <div class="skeleton-stack">
+          <div class="skeleton-card" style="height:70px;"></div>
+          <div class="skeleton-card" style="height:70px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 1: Client Questions -->
+      <div id="tab-questions" class="studio-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--muted);">Ask these before starting work</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="btn-copy-selected-q" type="button" class="btn btn-secondary btn-sm hidden">Copy Selected</button>
+            <button id="btn-go-reply" type="button" class="btn btn-primary btn-sm hidden">Draft Reply →</button>
+          </div>
+        </div>
+        <div id="q-empty" class="empty-box">
+          Questions for unclear or missing details will appear here.
+        </div>
+        <div id="q-list" class="studio-q-grid hidden"></div>
+      </div>
+
+      <!-- TAB 2: Client Reply -->
+      <div id="tab-reply" class="studio-body hidden">
+        <div class="tone-row">
+          <div id="tone-seg" class="tone-seg" role="tablist" aria-label="Reply tone">
+            <button type="button" class="tone-btn active" data-tone="friendly">Friendly</button>
+            <button type="button" class="tone-btn" data-tone="professional">Professional</button>
+            <button type="button" class="tone-btn" data-tone="direct">Direct</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btn-regen-top" type="button" class="btn btn-secondary btn-sm" title="Regenerate reply from selected questions">Regenerate</button>
+            <button id="btn-expand-reply" type="button" class="btn btn-ghost btn-sm" title="Expand composer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              Expand
+            </button>
+          </div>
+        </div>
+
+        <div id="reply-empty" class="empty-box">
+          Your ready-to-send client reply will appear here.
+        </div>
+
+        <div id="reply-stage" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="reply-dirty-banner" class="alert-banner amber" role="status">
+            <span>Questions changed since you edited this reply.</span>
+            <button id="btn-regen-reply" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+
+          <label for="reply-editor" class="sr-only">Client reply message</label>
+          <textarea id="reply-editor" class="reply-textarea"></textarea>
+
+          <div class="reply-actions">
+            <button id="btn-copy-reply" type="button" class="btn btn-primary">Copy Message</button>
+            <button id="btn-export-md-1" type="button" class="btn btn-secondary">Export (.md)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Brief & Checklist -->
+      <div id="tab-brief" class="studio-body hidden">
+        <div id="brief-empty" class="empty-box">
+          Your editable brief and checklist will appear here.
+        </div>
+        <div id="brief-stage" class="hidden studio-brief-grid">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;">Project Brief</div>
+            <div id="brief-fields" class="studio-brief-fields"></div>
+          </div>
+          <div class="studio-deliv-card">
+            <h3>Confirmed Deliverables</h3>
+            <div id="deliv-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Wide Expanded Reply Composer Modal -->
+  <dialog id="expand-dialog" class="app-dialog" aria-labelledby="expand-title">
+    <div class="dialog-head">
+      <strong id="expand-title" style="font-size:15px;">Client Reply Composer</strong>
+      <button id="btn-close-expand" type="button" class="btn btn-ghost btn-sm">Close</button>
+    </div>
+    <div class="dialog-body">
+      <label for="expand-textarea" class="sr-only">Expanded client reply message</label>
+      <textarea id="expand-textarea" class="reply-textarea" style="min-height:110px;font-size:15px;line-height:1.75;"></textarea>
+    </div>
+    <div class="dialog-foot">
+      <button id="btn-copy-expand" type="button" class="btn btn-primary">Copy Full Message</button>
+      <button id="btn-done-expand" type="button" class="btn btn-secondary">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Safe Clear Confirmation Dialog (No window.confirm) -->
+  <dialog id="clear-dialog" class="app-dialog" style="width:min(420px, 92vw);" aria-labelledby="clear-title">
+    <div class="dialog-head">
+      <strong id="clear-title" style="font-size:15px;">Clear workspace?</strong>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0;font-size:13.5px;color:var(--secondary);line-height:1.55;">
+        This will clear the current client request, verified requirements, readiness score, and generated reply.
+      </p>
+    </div>
+    <div class="dialog-foot">
+      <button id="btn-cancel-clear" type="button" class="btn btn-secondary">Cancel</button>
+      <button id="btn-confirm-clear" type="button" class="btn btn-primary" style="background:#DC2626;color:#FFFFFF;box-shadow:none;">Clear All</button>
+    </div>
+  </dialog>
+
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================================
+      // CONFIGURATION (Static labels & lexicon only — ZERO fake project data)
+      // =======================================================================
+      const REQUIRED_CATEGORIES = [
+        'Pages / Scope',
+        'Core Features',
+        'Copy / Images',
+        'Target Deadline',
+        'Budget / Revisions',
+        'Hosting / Domain',
+        'Definition of Done'
+      ];
+
+      const BRIEF_FIELDS = [
+        { key: 'projectOverview', label: 'Project Overview' },
+        { key: 'targetUsers', label: 'Target Users' },
+        { key: 'pagesScope', label: 'Pages / Scope' },
+        { key: 'coreFeatures', label: 'Core Features' },
+        { key: 'targetDeadline', label: 'Target Deadline' },
+        { key: 'budgetRevisions', label: 'Budget / Revisions' },
+        { key: 'hostingDomain', label: 'Hosting / Domain' },
+        { key: 'definitionOfDone', label: 'Definition of Done' }
+      ];
+
+      const VAGUENESS_LEXICON = [
+        'like swiggy', 'like uber', 'like amazon', 'like airbnb', 'like netflix',
+        'almost', 'around', 'roughly', 'nearly', 'approximately', 'approx',
+        'modern', 'quickly', 'asap', 'simple', 'cheap', 'fast', 'soon', 'urgent',
+        'reasonable', 'best', 'clean', 'affordable', 'user-friendly', 'mobile-friendly', 'seamless', 'scalable'
+      ];
+
+      // Example raw text presets ONLY (never hardcoded outputs — clicking triggers real live Gemini API)
+      const EXAMPLE_REQUESTS = {
+        restaurant: 'Build a modern website for our restaurant. Include online ordering, table booking, and a gallery. Budget is around 50k INR and we need it quickly within 3 weeks.',
+        app: 'Build me an app like Swiggy for home-cooked tiffins in Pune, need it fast.',
+        petstore: 'Hey bro need urgent website in 24hrs my budget is 24 lakhs and it for my pet store in Hyderabad and looks like ancient theme and almost 8 pages needed',
+        cafe: 'Bhai ek simple QR menu banana hai mere cafe ke liye. Customer table se scan karke order de sake aur kitchen screen pe dikh jaye. Rate reasonable rakhna, 10 din mein chahiye.'
+      };
+
+      const BACKEND_ENDPOINT = window.BRIEFREADY_API_ENDPOINT || '/api/extract';
+
+      const state = {
+        rawText: '',
+        analyzedText: '',
+        hasAnalysis: false,
+        stale: false,
+        inEditMode: true,
+        filter: 'all',
+        activeTab: 'questions',
+        tone: 'friendly',
+        replyDirty: false,
+        categories: [],
+        extraItems: [],
+        brief: {},
+        questions: [],
+        deliverables: [],
+        lexiconHits: [],
+        verifiedSpans: []
+      };
+
+      let activeAbort = null;
+
+      // =======================================================================
+      // UTILITIES & SAFE ESCAPING
+      // =======================================================================
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeRegExp(s) {
+        return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function showToast(msg) {
+        const stack = document.getElementById('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        stack.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 180);
+        }, 2300);
+      }
+
+      function animateCount(el, target, suffix = '') {
+        if (!el) return;
+        const start = 0;
+        const duration = 380;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${Math.round(start + (target - start) * eased)}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function updateEngineStatus() {
+        // Status pill intentionally removed from header; backend /api/health remains active.
+      }
+
+      function countRealWords(text) {
+        let count = 0;
+        let letters = 0;
+        for (const ch of text) {
+          if (/\p{L}/u.test(ch)) letters++;
+          else if (/\p{M}/u.test(ch) || ch === '\u200c' || ch === '\u200d') continue;
+          else {
+            if (letters >= 2) count++;
+            letters = 0;
+          }
+        }
+        if (letters >= 2) count++;
+        return count;
+      }
+
+      function validateRawInput(text) {
+        const t = (text || '').trim();
+        if (t.length < 10) return 'Please paste a client request (at least 10 characters).';
+        if (t.length > 8000) return 'Message exceeds the 8,000-character limit.';
+        if (countRealWords(t) < 3) return 'Please enter at least 3 real words.';
+        return null;
+      }
+
+      // =======================================================================
+      // DETERMINISTIC 3-TIER QUOTE-SPAN VERIFIER + ATOMIC OVERLAP SEGMENTER
+      // =======================================================================
+      function matchQuoteSpan(raw, quote) {
+        if (!raw || !quote || !quote.trim()) {
+          return { verified: false, method: 'unverified', start: null, end: null };
+        }
+        const q = quote.trim();
+
+        // Tier 1: Exact verbatim substring
+        const i1 = raw.indexOf(q);
+        if (i1 !== -1) return { verified: true, method: 'exact', start: i1, end: i1 + q.length };
+
+        // Tier 2: Case-insensitive match (Unicode case-fold length safe)
+        const rawLower = raw.toLowerCase();
+        const qLower = q.toLowerCase();
+        if (rawLower.length === raw.length && qLower.length === q.length) {
+          const i2 = rawLower.indexOf(qLower);
+          if (i2 !== -1) return { verified: true, method: 'case_insensitive', start: i2, end: i2 + q.length };
+        } else {
+          const m2 = new RegExp(escapeRegExp(q), 'i').exec(raw);
+          if (m2) return { verified: true, method: 'case_insensitive', start: m2.index, end: m2.index + m2[0].length };
+        }
+
+        // Tier 3: Normalized whitespace match
+        const parts = q.split(/\s+/).map(escapeRegExp);
+        if (parts.length) {
+          const m = new RegExp(parts.join('\\s+'), 'i').exec(raw);
+          if (m) return { verified: true, method: 'normalized_whitespace', start: m.index, end: m.index + m[0].length };
+        }
+
+        return { verified: false, method: 'unverified', start: null, end: null };
+      }
+
+      function buildHighlightSegments(raw, spans) {
+        const pts = new Set([0, raw.length]);
+        spans.forEach(s => {
+          pts.add(Math.max(0, Math.min(raw.length, s.start)));
+          pts.add(Math.max(0, Math.min(raw.length, s.end)));
+        });
+        const sorted = [...pts].sort((a, b) => a - b);
+        const segs = [];
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const a = sorted[i], b = sorted[i + 1];
+          if (a === b) continue;
+          segs.push({
+            start: a,
+            end: b,
+            active: spans.filter(s => s.start <= a && s.end >= b)
+          });
+        }
+        return segs;
+      }
+
+      function rebuildSpans() {
+        const spans = [];
+        [...state.categories, ...state.extraItems].forEach(it => {
+          if ((it.status === 'confirmed' || it.status === 'unclear') && it.start !== null && it.end !== null) {
+            spans.push({
+              itemId: it.id,
+              start: it.start,
+              end: it.end,
+              status: it.status,
+              label: it.name
+            });
+          }
+        });
+        state.verifiedSpans = spans;
+      }
+
+      function normalizeAndVerify(rawText, llm) {
+        const llmCats = Array.isArray(llm.categories) ? llm.categories : [];
+
+        const categories = REQUIRED_CATEGORIES.map((catName, idx) => {
+          const found = llmCats.find(c => String(c.name || '').toLowerCase() === catName.toLowerCase()) || {};
+          let status = ['confirmed', 'unclear', 'missing', 'not_applicable'].includes(found.status) ? found.status : 'missing';
+          const quote = String(found.quote || '').trim();
+          let reason = String(found.reason || '').trim();
+          const finding = String(found.finding || '').trim();
+          const decisionNeeded = String(found.decisionNeeded || '').trim();
+
+          let ver = { verified: false, method: 'unverified', start: null, end: null };
+          let demoted = false;
+          if (status === 'confirmed' || status === 'unclear') {
+            ver = matchQuoteSpan(rawText, quote);
+            if (status === 'confirmed' && !ver.verified) {
+              status = 'unclear';
+              demoted = true;
+              reason = `Unverified quote — demoted because "${quote || 'citation'}" was not found verbatim in the client's message. ${reason}`.trim();
+            }
+          }
+
+          return {
+            id: `cat-${idx + 1}`,
+            name: catName,
+            status,
+            finding,
+            quote,
+            reason,
+            decisionNeeded,
+            verified: ver.verified,
+            method: ver.method,
+            demoted,
+            start: ver.start,
+            end: ver.end
+          };
+        });
+
+        const llmExtras = Array.isArray(llm.extraRequirements) ? llm.extraRequirements : [];
+        const extraItems = llmExtras.map((ex, idx) => {
+          let status = ['confirmed', 'unclear', 'missing', 'not_applicable'].includes(ex.status) ? ex.status : 'unclear';
+          const quote = String(ex.quote || '').trim();
+          let reason = String(ex.reason || '').trim();
+          let ver = { verified: false, method: 'unverified', start: null, end: null };
+          let demoted = false;
+
+          if (status === 'confirmed' || status === 'unclear') {
+            ver = matchQuoteSpan(rawText, quote);
+            if (status === 'confirmed' && !ver.verified) {
+              status = 'unclear';
+              demoted = true;
+              reason = `Unverified quote — demoted to Needs Clarification. ${reason}`.trim();
+            }
+          }
+
+          return {
+            id: `ext-${idx + 1}`,
+            name: String(ex.title || 'Additional Requirement').trim(),
+            status,
+            finding: String(ex.finding || ex.title || '').trim(),
+            quote,
+            reason,
+            decisionNeeded: String(ex.decisionNeeded || '').trim(),
+            verified: ver.verified,
+            method: ver.method,
+            demoted,
+            start: ver.start,
+            end: ver.end
+          };
+        });
+
+        // Local deterministic Vagueness Lexicon scan (exact occurrence counts)
+        const lexiconHits = [];
+        VAGUENESS_LEXICON.forEach(term => {
+          const matches = [...rawText.matchAll(new RegExp(`\\b${escapeRegExp(term)}\\b`, 'gi'))];
+          if (matches.length) lexiconHits.push({ term: matches[0][0], count: matches.length });
+        });
+
+        // Brief fields locked to "To be confirmed" if unstated
+        const brief = {};
+        const llmBrief = llm.brief || {};
+        BRIEF_FIELDS.forEach(f => {
+          const v = typeof llmBrief[f.key] === 'string' ? llmBrief[f.key].trim() : '';
+          brief[f.key] = v || 'To be confirmed';
+        });
+
+        // Prioritized Questions strictly from actual unresolved/missing items
+        const questions = (Array.isArray(llm.questions) ? llm.questions : [])
+          .map((q, idx) => ({
+            id: `q-${idx + 1}`,
+            priority: ['high', 'medium', 'low'].includes(q.priority) ? q.priority : 'medium',
+            category: String(q.category || '').trim(),
+            question: String(q.question || '').trim(),
+            whyItMatters: String(q.whyItMatters || '').trim(),
+            checked: true
+          }))
+          .filter(q => q.question.length > 0);
+
+        // Confirmed-only Deliverables Checklist
+        const deliverables = [...categories, ...extraItems]
+          .filter(it => it.status === 'confirmed' && it.verified && it.finding)
+          .map((it, idx) => ({
+            id: `del-${idx + 1}`,
+            sourceId: it.id,
+            text: `${it.name}: ${it.finding}`,
+            checked: false
+          }));
+
+        state.categories = categories;
+        state.extraItems = extraItems;
+        state.brief = brief;
+        state.questions = questions;
+        state.deliverables = deliverables;
+        state.lexiconHits = lexiconHits;
+        state.replyDirty = false;
+        rebuildSpans();
+      }
+
+      // =======================================================================
+      // BACKEND EXTRACTION CALL (45s timeout -> /api/extract with auto-fallback)
+      // =======================================================================
+      async function callGeminiExtraction(rawText) {
+        if (activeAbort) activeAbort.abort();
+        activeAbort = new AbortController();
+        const timeoutId = setTimeout(() => activeAbort.abort(), 45000);
+
+        try {
+          const res = await fetch(BACKEND_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rawText }),
+            signal: activeAbort.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const detailMsg = Array.isArray(data.detail)
+              ? data.detail.map(d => String(d.msg || '').replace(/^Value error,\s*/i, '')).filter(Boolean).join(' ')
+              : data.detail;
+            throw new Error(detailMsg || `Analysis failed (HTTP ${res.status}). Please retry.`);
+          }
+          if (!data || !Array.isArray(data.categories) || !data.brief) {
+            throw new Error('Unexpected response format. Please retry.');
+          }
+          return data;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            throw new Error('Analysis timed out after 45 seconds. Please retry.');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      function autoResizeTextarea(el, minPx = 76, maxPx = 0) {
+        if (!el || el.offsetParent === null) return;
+        const cs = getComputedStyle(el);
+        const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+        el.style.height = '0px';
+        const natural = el.scrollHeight + borders + 2;
+        const next = Math.max(minPx, natural);
+        el.scrollTop = 0;
+        if (maxPx > 0 && next > maxPx) {
+          el.style.height = `${maxPx}px`;
+          el.style.overflowY = 'auto';
+        } else {
+          el.style.height = `${next}px`;
+          el.style.overflowY = 'hidden';
+        }
+      }
+
+      // =======================================================================
+      // DYNAMIC REPLY BUILDER (Uses ONLY real extracted brief + checked questions)
+      // =======================================================================
+      function composeClientReply() {
+        if (!state.hasAnalysis) return '';
+        const selectedQs = state.questions.filter(q => q.checked);
+        const rawOverview = String(state.brief.projectOverview || '').trim().replace(/[.!?]+$/, '');
+        const hasOverview = rawOverview && rawOverview.toLowerCase() !== 'to be confirmed';
+
+        const qBlock = selectedQs.length
+          ? selectedQs.map((q, i) => `${i + 1}. ${q.question}`).join('\n')
+          : 'Everything looks clear on our side — let me know if there are any additional details you would like to add.';
+
+        const introFriendly = hasOverview
+          ? `Thanks for sharing the details for your project:\n"${rawOverview}."\n\nI want to make sure we are aligned before finalizing the quote and timeline. Could you clarify these quick points?`
+          : `Thanks for reaching out! I reviewed your message and want to make sure we are aligned before finalizing the quote and timeline. Could you clarify these quick points?`;
+
+        if (state.tone === 'friendly') {
+          return `Hi there,\n\n${introFriendly}\n\n${qBlock}\n\nOnce you confirm these, I'll share a clear scope and start plan right away.\n\nBest regards,`;
+        }
+        if (state.tone === 'direct') {
+          const head = hasOverview ? `Reviewed: ${rawOverview}.` : 'Reviewed your request.';
+          return `Hi,\n\n${head} Before locking scope, timeline, and pricing, please confirm:\n\n${qBlock}\n\nOnce confirmed, I will finalize the brief and next steps.`;
+        }
+        const profHead = hasOverview
+          ? `Thank you for sharing the details for the following project:\n"${rawOverview}."`
+          : 'Thank you for sharing your project request.';
+        return `Hello,\n\n${profHead}\n\nTo ensure accurate scoping and avoid surprises during delivery, please confirm these items prior to kickoff:\n\n${qBlock}\n\nUpon your confirmation, I will finalize the project brief and delivery schedule.\n\nKind regards,`;
+      }
+
+      // =======================================================================
+      // DETERMINISTIC READINESS & METRICS
+      // =======================================================================
+      function computeMetrics() {
+        const all = [...state.categories, ...state.extraItems];
+        const confirmed = all.filter(i => i.status === 'confirmed').length;
+        const unclear = all.filter(i => i.status === 'unclear').length;
+        const missing = all.filter(i => i.status === 'missing').length;
+
+        const cited = all.filter(i => (i.status === 'confirmed' || i.status === 'unclear') && i.quote);
+        const verifiedCount = cited.filter(i => i.verified).length;
+
+        const applicableCats = state.categories.filter(c => c.status !== 'not_applicable');
+        const addressedCats = applicableCats.filter(c => c.status === 'confirmed' || c.status === 'unclear').length;
+
+        let readiness = null;
+        if (applicableCats.length > 0) {
+          const sum = applicableCats.reduce((acc, c) => {
+            if (c.status === 'confirmed') return acc + 1.0;
+            if (c.status === 'unclear') return acc + 0.25;
+            return acc;
+          }, 0);
+          readiness = Math.round((sum / applicableCats.length) * 100);
+        }
+
+        const coreConfirmed = applicableCats.filter(c => c.status === 'confirmed').length;
+        const coreUnclear = applicableCats.filter(c => c.status === 'unclear').length;
+        const coreMissing = applicableCats.filter(c => c.status === 'missing').length;
+        const quotePct = cited.length ? Math.round((verifiedCount / cited.length) * 100) : null;
+
+        return {
+          confirmed,
+          unclear,
+          missing,
+          citedTotal: cited.length,
+          verifiedCount,
+          applicableCount: applicableCats.length,
+          addressedCats,
+          readiness,
+          coreConfirmed,
+          coreUnclear,
+          coreMissing,
+          quotePct
+        };
+      }
+
+      // =======================================================================
+      // RENDERERS
+      // =======================================================================
+      function renderKPIs(animate = false) {
+        const cEl = document.getElementById('kpi-confirmed');
+        const uEl = document.getElementById('kpi-unclear');
+        const mEl = document.getElementById('kpi-missing');
+        const qEl = document.getElementById('kpi-quotes');
+
+        if (!state.hasAnalysis) {
+          cEl.textContent = '—';
+          uEl.textContent = '—';
+          mEl.textContent = '—';
+          qEl.textContent = '—';
+          return;
+        }
+
+        const m = computeMetrics();
+        if (animate) {
+          animateCount(cEl, m.confirmed);
+          animateCount(uEl, m.unclear);
+          animateCount(mEl, m.missing);
+        } else {
+          cEl.textContent = m.confirmed;
+          uEl.textContent = m.unclear;
+          mEl.textContent = m.missing;
+        }
+        qEl.textContent = m.citedTotal ? `${m.verifiedCount}/${m.citedTotal}` : '0/0';
+      }
+
+      function renderPane1() {
+        const ta = document.getElementById('raw-input');
+        const hl = document.getElementById('hl-surface');
+        const hint = document.getElementById('hl-hint-bar');
+        const status = document.getElementById('pane1-status');
+        const stale = document.getElementById('stale-banner');
+
+        if (ta.value !== state.rawText) ta.value = state.rawText;
+        document.getElementById('char-counter').textContent = `${state.rawText.length.toLocaleString()} / 8,000 characters`;
+
+        stale.classList.toggle('show', state.hasAnalysis && state.stale);
+
+        if (!state.hasAnalysis) {
+          status.textContent = '';
+          status.className = 'pane1-status-pill hidden';
+          ta.classList.remove('hidden');
+          hl.classList.add('hidden');
+          hint.classList.add('hidden');
+        } else if (state.inEditMode) {
+          status.textContent = state.stale ? 'Edited — Re-analyze' : 'Editing';
+          status.className = `pane1-status-pill ${state.stale ? 'stale' : ''}`;
+          ta.classList.remove('hidden');
+          hl.classList.add('hidden');
+          hint.classList.add('hidden');
+        } else {
+          status.textContent = 'Quotes Matched';
+          status.className = 'pane1-status-pill verified';
+          ta.classList.add('hidden');
+          hl.classList.remove('hidden');
+          hint.classList.remove('hidden');
+
+          const segs = buildHighlightSegments(state.rawText, state.verifiedSpans);
+          hl.innerHTML = segs.map(seg => {
+            const text = esc(state.rawText.slice(seg.start, seg.end));
+            if (!seg.active.length) return text;
+            const primary = seg.active.find(s => s.status === 'unclear') || seg.active[0];
+            const ids = seg.active.map(s => s.itemId).join(' ');
+            return `<mark class="ev-mark ev-${esc(primary.status)}" data-items="${esc(ids)}" title="${esc(primary.label)}">${text}</mark>`;
+          }).join('');
+        }
+      }
+
+      function renderCardHtml(it, idx) {
+        let quoteHtml = '';
+        if ((it.status === 'confirmed' || it.status === 'unclear') && it.quote) {
+          const badge = it.verified && it.start !== null
+            ? `<button type="button" class="jump-badge ${it.method !== 'exact' ? 'approx' : ''}" data-jump-id="${esc(it.id)}">[${it.start}–${it.end}] Verified</button>`
+            : `<span class="unverified-tag">Quote not found</span>`;
+          quoteHtml = `
+            <div class="quote-row">
+              <span class="quote-txt">"${esc(it.quote)}"</span>
+              ${badge}
+            </div>
+          `;
+        }
+
+        const decisionHtml = (it.status === 'unclear' || it.status === 'missing') && it.decisionNeeded
+          ? `<div class="req-line"><span class="req-tag-mini action">Next step</span><span>${esc(it.decisionNeeded)}</span></div>`
+          : '';
+
+        return `
+          <div id="card-${esc(it.id)}" class="req-card status-${esc(it.status)}" style="animation-delay:${Math.min(idx * 30, 210)}ms;">
+            <div class="req-top">
+              <div class="req-cat-wrap">
+                <span class="req-status-dot" aria-hidden="true"></span>
+                <span class="req-cat">${esc(it.name)}</span>
+              </div>
+              <select class="status-select ${esc(it.status)}" data-override-id="${esc(it.id)}" aria-label="Status for ${esc(it.name)}">
+                <option value="confirmed" ${it.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="unclear" ${it.status === 'unclear' ? 'selected' : ''}>Needs Clarification</option>
+                <option value="missing" ${it.status === 'missing' ? 'selected' : ''}>Missing</option>
+                <option value="not_applicable" ${it.status === 'not_applicable' ? 'selected' : ''}>Not Applicable</option>
+              </select>
+            </div>
+            <div class="req-body-pad">
+              ${it.finding && it.status !== 'missing' ? `<div class="req-finding">${esc(it.finding)}</div>` : ''}
+              ${quoteHtml}
+              <div class="req-meta-stack">
+                <div class="req-line"><span class="req-tag-mini">Why</span><span>${esc(it.reason || 'Evaluated against client message.')}</span></div>
+                ${decisionHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPane2() {
+        const empty = document.getElementById('pane2-empty');
+        const results = document.getElementById('pane2-results');
+        const all = [...state.categories, ...state.extraItems];
+
+        document.getElementById('cnt-all').textContent = all.length;
+        document.getElementById('cnt-confirmed').textContent = all.filter(i => i.status === 'confirmed').length;
+        document.getElementById('cnt-unclear').textContent = all.filter(i => i.status === 'unclear').length;
+        document.getElementById('cnt-missing').textContent = all.filter(i => i.status === 'missing').length;
+        document.getElementById('cnt-na').textContent = all.filter(i => i.status === 'not_applicable').length;
+
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.filter === state.filter);
+        });
+
+        if (!state.hasAnalysis) {
+          empty.classList.remove('hidden');
+          results.classList.add('hidden');
+          document.getElementById('pane2-footer').classList.add('hidden');
+          return;
+        }
+
+        empty.classList.add('hidden');
+        results.classList.remove('hidden');
+        document.getElementById('pane2-footer').classList.remove('hidden');
+
+        const match = i => state.filter === 'all' || i.status === state.filter;
+        const cats = state.categories.filter(match);
+        const extras = state.extraItems.filter(match);
+
+        document.getElementById('cat-cards').innerHTML = cats.length
+          ? cats.map((c, idx) => renderCardHtml(c, idx)).join('')
+          : `<div class="empty-box" style="padding:14px;">No items match this filter.</div>`;
+
+        const extraWrap = document.getElementById('extra-wrap');
+        if (extras.length) {
+          extraWrap.classList.remove('hidden');
+          document.getElementById('extra-cards').innerHTML = extras.map((e, idx) => renderCardHtml(e, idx)).join('');
+        } else {
+          extraWrap.classList.add('hidden');
+        }
+
+        // Coverage bar & unclear wording chips
+        const m = computeMetrics();
+        const pct = m.applicableCount ? Math.round((m.addressedCats / m.applicableCount) * 100) : 0;
+        document.getElementById('cov-label').textContent = `${m.addressedCats} / ${m.applicableCount} covered`;
+        document.getElementById('cov-fill').style.width = `${pct}%`;
+
+        const lexEl = document.getElementById('lexicon-row');
+        const lexTotal = state.lexiconHits.reduce((acc, h) => acc + h.count, 0);
+        if (state.lexiconHits.length) {
+          lexEl.classList.remove('hidden');
+          lexEl.innerHTML = `<span>Unclear words (${lexTotal}):</span>` + state.lexiconHits.map(h => `<span class="lex-chip">"${esc(h.term)}" (${h.count}×)</span>`).join('');
+        } else {
+          lexEl.classList.add('hidden');
+          lexEl.innerHTML = '';
+        }
+      }
+
+      function setCountBar(idPrefix, count, total, color) {
+        const valEl = document.getElementById(`mb-${idPrefix}-val`);
+        const fillEl = document.getElementById(`mb-${idPrefix}-fill`);
+        if (!total) {
+          valEl.textContent = '—';
+          fillEl.style.width = '0%';
+          fillEl.style.background = '#BAC6D9';
+          return;
+        }
+        valEl.textContent = `${count} / ${total}`;
+        fillEl.style.width = `${Math.round((count / total) * 100)}%`;
+        fillEl.style.background = color;
+      }
+
+      function renderReadiness(animate = false) {
+        const fg = document.getElementById('ring-fg');
+        const num = document.getElementById('ring-num');
+        const tag = document.getElementById('ring-tag');
+        const wrap = document.getElementById('ring-wrap');
+        const reasonEl = document.getElementById('readiness-reason');
+        const quotesEl = document.getElementById('mb-quotes-text');
+        const circ = 2 * Math.PI * 57;
+
+        document.getElementById('ra-cnt-q').textContent = String(state.questions.length);
+        document.getElementById('ra-cnt-deliv').textContent = String(state.deliverables.length);
+        document.getElementById('st-cnt-q').textContent = String(state.questions.length);
+        document.getElementById('st-cnt-deliv').textContent = String(state.deliverables.length);
+        document.getElementById('btn-export-md-2').disabled = !state.hasAnalysis;
+
+        if (!state.hasAnalysis) {
+          fg.style.stroke = '#CBD5E1';
+          fg.style.strokeDashoffset = circ;
+          num.textContent = '—';
+          tag.textContent = 'Waiting';
+          tag.className = 'ring-tag';
+          wrap.setAttribute('aria-label', 'Project Readiness: Waiting for analysis');
+          setCountBar('confirmed', 0, 0, '#16A34A');
+          setCountBar('clarify', 0, 0, '#D97706');
+          setCountBar('missing', 0, 0, '#DC2626');
+          quotesEl.textContent = '—';
+          reasonEl.textContent = "Analyze a message to see what's ready and what's missing.";
+          const bPanel = document.getElementById('readiness-blockers');
+          bPanel.classList.add('hidden');
+          bPanel.innerHTML = '';
+          return;
+        }
+
+        const m = computeMetrics();
+        document.getElementById('readiness-blockers').classList.remove('hidden');
+        if (m.readiness === null) {
+          fg.style.stroke = '#CBD5E1';
+          fg.style.strokeDashoffset = circ;
+          num.textContent = 'N/A';
+          tag.textContent = 'No Scope';
+          tag.className = 'ring-tag';
+          wrap.setAttribute('aria-label', 'Project Readiness: Not applicable');
+          reasonEl.textContent = 'All 7 core categories are marked Not Applicable.';
+        } else {
+          const color = m.readiness >= 80 ? '#16A34A' : m.readiness >= 45 ? '#D97706' : '#DC2626';
+          const label = m.readiness >= 80 ? 'Ready' : m.readiness >= 45 ? 'Clarify First' : 'High Risk';
+          const tagCls = m.readiness >= 80 ? 'is-ready' : m.readiness >= 45 ? 'is-clarify' : 'is-risk';
+          fg.style.stroke = color;
+          fg.style.strokeDashoffset = circ * (1 - m.readiness / 100);
+          if (animate) animateCount(num, m.readiness, '%');
+          else num.textContent = `${m.readiness}%`;
+          tag.textContent = label;
+          tag.className = `ring-tag ${tagCls}`;
+          wrap.setAttribute('aria-label', `Project Readiness: ${m.readiness} percent, ${label}`);
+
+          if (m.coreUnclear === 0 && m.coreMissing === 0) {
+            reasonEl.textContent = `All ${m.applicableCount} core categories are confirmed.`;
+          } else {
+            const parts = [];
+            if (m.coreUnclear > 0) parts.push(`${m.coreUnclear} area${m.coreUnclear === 1 ? '' : 's'} need clarification`);
+            if (m.coreMissing > 0) parts.push(`${m.coreMissing} key detail${m.coreMissing === 1 ? '' : 's'} missing`);
+            reasonEl.textContent = `${parts.join(' and ')}.`;
+          }
+        }
+
+        setCountBar('confirmed', m.coreConfirmed, m.applicableCount, '#16A34A');
+        setCountBar('clarify', m.coreUnclear, m.applicableCount, '#D97706');
+        setCountBar('missing', m.coreMissing, m.applicableCount, '#DC2626');
+        quotesEl.textContent = m.citedTotal
+          ? `${m.verifiedCount}/${m.citedTotal} verified`
+          : '0 cited';
+
+        const blockerEl = document.getElementById('readiness-blockers');
+        const openItems = state.categories
+          .filter(c => c.status === 'unclear' || c.status === 'missing')
+          .sort((a, b) => (a.status === 'missing' ? 0 : 1) - (b.status === 'missing' ? 0 : 1));
+        if (!openItems.length) {
+          blockerEl.innerHTML = `<div class="blocker-title">Blockers</div><div class="blocker-clear"><span class="blocker-dot confirmed" style="margin:0;"></span>No open blockers — ready to quote.</div>`;
+        } else {
+          blockerEl.innerHTML = `<div class="blocker-title">Items to Resolve (${openItems.length})</div>` + openItems.map(it => {
+            const pillTxt = it.status === 'missing' ? 'Missing' : 'Clarify';
+            return `<button type="button" class="blocker-item" data-focus-card="${esc(it.id)}"><span class="blocker-left"><span class="blocker-dot ${esc(it.status)}" aria-hidden="true"></span><span class="blocker-text"><strong>${esc(it.name)}</strong></span></span><span class="blocker-pill ${esc(it.status)}">${pillTxt}</span></button>`;
+          }).join('');
+        }
+      }
+
+      function renderPane3Tabs() {
+        const qEmpty = document.getElementById('q-empty');
+        const qList = document.getElementById('q-list');
+        const copyQBtn = document.getElementById('btn-copy-selected-q');
+
+        const rEmpty = document.getElementById('reply-empty');
+        const rStage = document.getElementById('reply-stage');
+        const rEditor = document.getElementById('reply-editor');
+
+        const bEmpty = document.getElementById('brief-empty');
+        const bStage = document.getElementById('brief-stage');
+
+        if (!state.hasAnalysis) {
+          qEmpty.classList.remove('hidden');
+          qList.classList.add('hidden');
+          copyQBtn.classList.add('hidden');
+          rEmpty.classList.remove('hidden');
+          rStage.classList.add('hidden');
+          bEmpty.classList.remove('hidden');
+          bStage.classList.add('hidden');
+          return;
+        }
+
+        // Tab 1: Questions (flat prioritized grid)
+        const goReplyBtn = document.getElementById('btn-go-reply');
+        if (!state.questions.length) {
+          qEmpty.classList.remove('hidden');
+          qEmpty.textContent = 'No open questions were generated from this request.';
+          qList.classList.add('hidden');
+          copyQBtn.classList.add('hidden');
+          goReplyBtn.classList.add('hidden');
+        } else {
+          qEmpty.classList.add('hidden');
+          qList.classList.remove('hidden');
+          copyQBtn.classList.remove('hidden');
+          goReplyBtn.classList.remove('hidden');
+
+          const order = { high: 0, medium: 1, low: 2 };
+          const meta = {
+            high: { label: 'High Priority', cls: 'missing' },
+            medium: { label: 'Medium Priority', cls: 'unclear' },
+            low: { label: 'Low Priority', cls: 'not_applicable' }
+          };
+          const sorted = [...state.questions].sort((a, b) => (order[a.priority] ?? 9) - (order[b.priority] ?? 9));
+          qList.innerHTML = sorted.map(q => {
+            const pm = meta[q.priority] || meta.medium;
+            return `
+              <label class="q-item">
+                <input type="checkbox" data-q-id="${esc(q.id)}" ${q.checked ? 'checked' : ''} />
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                    <span class="status-pill ${pm.cls}">${pm.label}</span>
+                    ${q.category ? `<span class="q-cat-chip" style="margin-bottom:0;">${esc(q.category)}</span>` : ''}
+                  </div>
+                  <div class="q-text">${esc(q.question)}</div>
+                  ${q.whyItMatters ? `<div class="q-why">Why it matters: ${esc(q.whyItMatters)}</div>` : ''}
+                </div>
+              </label>
+            `;
+          }).join('');
+        }
+
+        // Tab 2: Client Reply
+        rEmpty.classList.add('hidden');
+        rStage.classList.remove('hidden');
+        if (!state.replyDirty) {
+          rEditor.value = composeClientReply();
+        }
+        requestAnimationFrame(() => autoResizeTextarea(rEditor, 92));
+        document.querySelectorAll('.tone-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tone === state.tone);
+        });
+
+        // Tab 3: Brief & Checklist
+        bEmpty.classList.add('hidden');
+        bStage.classList.remove('hidden');
+        document.getElementById('brief-fields').innerHTML = BRIEF_FIELDS.map(f => {
+          const val = state.brief[f.key] || 'To be confirmed';
+          const isTbc = val.trim().toLowerCase() === 'to be confirmed';
+          return `
+            <div class="brief-field">
+              <div class="brief-field-top">
+                <label for="bf-${f.key}">${esc(f.label)}</label>
+                ${isTbc ? `<span class="tbc-tag">TBC</span>` : ''}
+              </div>
+              <input id="bf-${f.key}" class="brief-input" type="text" data-brief-key="${f.key}" value="${esc(val)}" />
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('deliv-list').innerHTML = state.deliverables.length
+          ? state.deliverables.map(d => `
+              <label class="deliv-row">
+                <input type="checkbox" data-deliv-id="${esc(d.id)}" ${d.checked ? 'checked' : ''} />
+                <span>${esc(d.text)}</span>
+              </label>
+            `).join('')
+          : `<div class="empty-box" style="padding:12px;">No verified confirmed deliverables yet.</div>`;
+      }
+
+      function renderAll(animate = false) {
+        renderKPIs(animate);
+        renderPane1();
+        renderPane2();
+        renderReadiness(animate);
+        renderPane3Tabs();
+      }
+
+      // =======================================================================
+      // ACTIONS
+      // =======================================================================
+      function setLoading(isLoading) {
+        const btn = document.getElementById('btn-analyze');
+        const spinner = document.getElementById('analyze-spinner');
+        const lbl = document.getElementById('analyze-label');
+        btn.disabled = isLoading;
+        spinner.classList.toggle('hidden', !isLoading);
+        lbl.textContent = isLoading ? 'Analyzing & verifying...' : 'Analyze Request';
+
+        document.getElementById('pane2-loading').classList.toggle('hidden', !isLoading);
+        document.getElementById('pane3-loading').classList.toggle('hidden', !isLoading);
+
+        if (isLoading) {
+          document.getElementById('pane2-empty').classList.add('hidden');
+          document.getElementById('pane2-results').classList.add('hidden');
+          document.getElementById('tab-questions').classList.add('hidden');
+          document.getElementById('tab-reply').classList.add('hidden');
+          document.getElementById('tab-brief').classList.add('hidden');
+        } else {
+          switchTab(state.activeTab);
+        }
+      }
+
+      function showError(msg, allowRetry) {
+        document.getElementById('error-text').textContent = msg;
+        document.getElementById('error-banner').classList.add('show');
+        document.getElementById('btn-retry').classList.toggle('hidden', !allowRetry);
+      }
+
+      function hideError() {
+        document.getElementById('error-banner').classList.remove('show');
+      }
+
+      async function handleAnalyze() {
+        const raw = state.inEditMode ? document.getElementById('raw-input').value : state.rawText;
+        const err = validateRawInput(raw);
+        if (err) {
+          showError(err, false);
+          if (!state.inEditMode) {
+            state.inEditMode = true;
+            renderPane1();
+          }
+          return;
+        }
+
+        hideError();
+        state.rawText = raw;
+        setLoading(true);
+
+        try {
+          const parsed = await callGeminiExtraction(raw);
+          normalizeAndVerify(raw, parsed);
+          state.analyzedText = raw;
+          state.hasAnalysis = true;
+          state.stale = false;
+          state.inEditMode = false;
+          state.filter = 'all';
+          setLoading(false);
+          renderAll(true);
+          showToast('Analysis complete — quotes verified locally');
+        } catch (e) {
+          setLoading(false);
+          renderAll(false);
+          showError(e?.message || 'Unable to complete analysis. Please retry.', true);
+        }
+      }
+
+      function switchTab(tabName, shouldScroll = false) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.studio-tab-btn').forEach(b => {
+          const active = b.dataset.tab === tabName;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.ra-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.jumpTab === tabName);
+        });
+        document.getElementById('tab-questions').classList.toggle('hidden', tabName !== 'questions');
+        document.getElementById('tab-reply').classList.toggle('hidden', tabName !== 'reply');
+        document.getElementById('tab-brief').classList.toggle('hidden', tabName !== 'brief');
+        if (shouldScroll) {
+          document.getElementById('action-studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (tabName === 'reply') {
+          requestAnimationFrame(() => autoResizeTextarea(document.getElementById('reply-editor'), 92));
+        }
+      }
+
+      function resetWorkspace() {
+        state.rawText = '';
+        state.analyzedText = '';
+        state.hasAnalysis = false;
+        state.stale = false;
+        state.inEditMode = true;
+        state.filter = 'all';
+        state.categories = [];
+        state.extraItems = [];
+        state.brief = {};
+        state.questions = [];
+        state.deliverables = [];
+        state.lexiconHits = [];
+        state.verifiedSpans = [];
+        state.replyDirty = false;
+        document.getElementById('reply-dirty-banner').classList.remove('show');
+        document.getElementById('btn-go-reply').classList.add('hidden');
+        document.getElementById('q-empty').textContent = 'Questions for unclear or missing details will appear here.';
+        const rawEl = document.getElementById('raw-input');
+        rawEl.style.height = '';
+        hideError();
+        renderAll(false);
+        rawEl.focus();
+      }
+
+      function copyText(text, successMsg) {
+        let ok = false;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        showToast(ok ? successMsg : 'Copy blocked — select text manually');
+      }
+
+      function exportMarkdown() {
+        if (!state.hasAnalysis) return;
+        const m = computeMetrics();
+        const briefMd = BRIEF_FIELDS.map(f => `- **${f.label}:** ${state.brief[f.key] || 'To be confirmed'}`).join('\n');
+        const auditMd = state.categories.map(c => `- **${c.name}** (${c.status.toUpperCase()}): ${c.finding || c.reason}${c.quote ? ` — "${c.quote}"` : ''}`).join('\n');
+        const qMd = state.questions.filter(q => q.checked).map((q, i) => `${i + 1}. [${q.priority.toUpperCase()}] ${q.question}`).join('\n') || 'None';
+        const replyMd = document.getElementById('reply-editor').value;
+
+        const md = `# Project Brief (BriefReady)\n\n**Readiness:** ${m.readiness !== null ? `${m.readiness}%` : 'N/A'}\n\n## Brief Summary\n${briefMd}\n\n## 7-Category Audit\n${auditMd}\n\n## Client Questions\n${qMd}\n\n## Client Reply (${state.tone})\n${replyMd}\n`;
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'briefready-project-brief.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported briefready-project-brief.md');
+      }
+
+      // =======================================================================
+      // EVENT LISTENERS (DELEGATED, ZERO INLINE ONCLICK)
+      // =======================================================================
+      window.addEventListener('online', updateEngineStatus);
+      window.addEventListener('offline', updateEngineStatus);
+
+      // How It Works drawer toggle
+      document.getElementById('btn-how-toggle').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const drawer = document.getElementById('how-drawer');
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        drawer.classList.toggle('open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
+      });
+
+      // Score formula popover toggle
+      document.getElementById('btn-score-info').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const pop = document.getElementById('score-popover');
+        const open = !pop.classList.contains('open');
+        pop.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      });
+
+      // Example Request Preset Clicks (populates textarea & runs real live Gemini API)
+      document.getElementById('examples-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-example]');
+        if (!btn) return;
+        const text = EXAMPLE_REQUESTS[btn.dataset.example];
+        if (!text) return;
+        state.rawText = text;
+        state.inEditMode = true;
+        document.getElementById('raw-input').value = text;
+        document.getElementById('char-counter').textContent = `${text.length.toLocaleString()} / 8,000 characters`;
+        handleAnalyze();
+      });
+
+      // Analyze & Retry
+      document.getElementById('btn-analyze').addEventListener('click', handleAnalyze);
+      document.getElementById('btn-retry').addEventListener('click', handleAnalyze);
+
+      // Ctrl/Cmd + Enter shortcut
+      document.getElementById('raw-input').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          handleAnalyze();
+        }
+      });
+
+      // Input typing + stale detection + responsive height
+      document.getElementById('raw-input').addEventListener('input', (e) => {
+        state.rawText = e.target.value;
+        autoResizeTextarea(e.target, 124, 440);
+        document.getElementById('char-counter').textContent = `${state.rawText.length.toLocaleString()} / 8,000 characters`;
+        if (state.hasAnalysis) {
+          state.stale = state.rawText !== state.analyzedText;
+          document.getElementById('stale-banner').classList.toggle('show', state.stale);
+          const pill = document.getElementById('pane1-status');
+          pill.textContent = state.stale ? 'Modified — Re-analyze' : 'Editing Request';
+          pill.className = `pane1-status-pill ${state.stale ? 'stale' : ''}`;
+        }
+      });
+
+      // Click highlighted text to edit OR jump to card
+      document.getElementById('hl-surface').addEventListener('click', (e) => {
+        const mark = e.target.closest('mark[data-items]');
+        if (mark) {
+          const id = mark.dataset.items.split(' ')[0];
+          state.filter = 'all';
+          renderPane2();
+          const card = document.getElementById(`card-${id}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('is-pulsing');
+            setTimeout(() => card.classList.remove('is-pulsing'), 1100);
+          }
+          return;
+        }
+        state.inEditMode = true;
+        renderPane1();
+        document.getElementById('raw-input').focus();
+      });
+
+      // Clear button with custom dialog (no window.confirm)
+      const clearDialog = document.getElementById('clear-dialog');
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        if (!state.rawText.trim() && !state.hasAnalysis) return;
+        if (state.hasAnalysis || state.rawText.trim().length > 20) {
+          clearDialog.showModal();
+        } else {
+          resetWorkspace();
+        }
+      });
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => clearDialog.close());
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        clearDialog.close();
+        resetWorkspace();
+        showToast('Workspace cleared');
+      });
+
+      // Column 2 Filters
+      document.getElementById('filter-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        renderPane2();
+      });
+
+      // Column 2 Delegated Jump + Reviewer Override
+      document.getElementById('pane2-results').addEventListener('click', (e) => {
+        const jump = e.target.closest('[data-jump-id]');
+        if (!jump) return;
+        if (state.inEditMode) {
+          state.inEditMode = false;
+          renderPane1();
+        }
+        const marks = document.querySelectorAll(`mark[data-items~="${CSS.escape(jump.dataset.jumpId)}"]`);
+        if (marks.length) {
+          marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          marks.forEach(m => m.classList.add('is-pulsing'));
+          setTimeout(() => marks.forEach(m => m.classList.remove('is-pulsing')), 1100);
+        }
+      });
+
+      document.getElementById('pane2-results').addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-override-id]');
+        if (!sel) return;
+        const item = [...state.categories, ...state.extraItems].find(i => i.id === sel.dataset.overrideId);
+        if (!item) return;
+        item.status = sel.value;
+        rebuildSpans();
+        const prevChecked = new Map(state.deliverables.map(d => [d.sourceId || d.id, d.checked]));
+        state.deliverables = [...state.categories, ...state.extraItems]
+          .filter(it => it.status === 'confirmed' && it.verified && it.finding)
+          .map((it, idx) => ({ id: `del-${idx + 1}`, sourceId: it.id, text: `${it.name}: ${it.finding}`, checked: Boolean(prevChecked.get(it.id)) }));
+        renderAll(false);
+      });
+
+      // Column 3 Quick Action Buttons -> Scroll & switch studio tab
+      document.querySelector('.readiness-actions').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-tab]');
+        if (btn) switchTab(btn.dataset.jumpTab, true);
+      });
+
+      // Column 3 Live Blocker Items -> Jump & highlight matching card in Column 2
+      document.getElementById('readiness-blockers').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-focus-card]');
+        if (!btn) return;
+        const id = btn.dataset.focusCard;
+        state.filter = 'all';
+        renderPane2();
+        const card = document.getElementById(`card-${id}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('is-pulsing');
+          setTimeout(() => card.classList.remove('is-pulsing'), 1100);
+        }
+      });
+
+      // Full-Width Studio Button Tabs
+      document.querySelector('.studio-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        switchTab(btn.dataset.tab, false);
+      });
+
+      document.getElementById('btn-go-reply').addEventListener('click', () => {
+        switchTab('reply', false);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('tab-reply').classList.contains('hidden')) {
+          autoResizeTextarea(document.getElementById('reply-editor'), 92);
+        }
+        if (!document.getElementById('raw-input').classList.contains('hidden')) {
+          autoResizeTextarea(document.getElementById('raw-input'), 124, 440);
+        }
+      });
+
+      // Questions checkboxes
+      document.getElementById('q-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-q-id]');
+        if (!cb) return;
+        const q = state.questions.find(x => x.id === cb.dataset.qId);
+        if (q) {
+          q.checked = cb.checked;
+          if (state.replyDirty) {
+            document.getElementById('reply-dirty-banner').classList.add('show');
+          } else {
+            const re = document.getElementById('reply-editor');
+            re.value = composeClientReply();
+            autoResizeTextarea(re, 92);
+          }
+        }
+      });
+
+      document.getElementById('btn-copy-selected-q').addEventListener('click', () => {
+        const qs = state.questions.filter(q => q.checked).map((q, i) => `${i + 1}. ${q.question}`).join('\n');
+        copyText(qs || 'No questions selected.', 'Copied selected questions');
+      });
+
+      // Tone pills & Reply Composer
+      document.getElementById('tone-seg').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tone]');
+        if (!btn) return;
+        state.tone = btn.dataset.tone;
+        state.replyDirty = false;
+        document.getElementById('reply-dirty-banner').classList.remove('show');
+        renderPane3Tabs();
+      });
+
+      document.getElementById('reply-editor').addEventListener('input', (e) => {
+        state.replyDirty = true;
+        autoResizeTextarea(e.target, 92);
+      });
+
+      document.getElementById('btn-regen-reply').addEventListener('click', () => {
+        state.replyDirty = false;
+        document.getElementById('reply-dirty-banner').classList.remove('show');
+        const re = document.getElementById('reply-editor');
+        re.value = composeClientReply();
+        autoResizeTextarea(re, 92);
+        showToast('Reply regenerated from selected questions');
+      });
+
+      document.getElementById('btn-regen-top').addEventListener('click', () => {
+        if (!state.hasAnalysis) return;
+        state.replyDirty = false;
+        document.getElementById('reply-dirty-banner').classList.remove('show');
+        const re = document.getElementById('reply-editor');
+        re.value = composeClientReply();
+        autoResizeTextarea(re, 92);
+        showToast('Reply regenerated from selected questions');
+      });
+
+      document.getElementById('btn-copy-reply').addEventListener('click', () => {
+        copyText(document.getElementById('reply-editor').value, 'Copied full client reply');
+      });
+
+      // Expand Reply Dialog
+      const expandDialog = document.getElementById('expand-dialog');
+      document.getElementById('btn-expand-reply').addEventListener('click', () => {
+        const ex = document.getElementById('expand-textarea');
+        ex.value = document.getElementById('reply-editor').value;
+        expandDialog.showModal();
+        requestAnimationFrame(() => autoResizeTextarea(ex, 110));
+      });
+      document.getElementById('expand-textarea').addEventListener('input', (e) => {
+        const re = document.getElementById('reply-editor');
+        re.value = e.target.value;
+        autoResizeTextarea(e.target, 110);
+        autoResizeTextarea(re, 92);
+        state.replyDirty = true;
+      });
+      document.getElementById('btn-close-expand').addEventListener('click', () => expandDialog.close());
+      document.getElementById('btn-done-expand').addEventListener('click', () => expandDialog.close());
+      document.getElementById('btn-copy-expand').addEventListener('click', () => {
+        copyText(document.getElementById('expand-textarea').value, 'Copied full message');
+      });
+
+      // Brief inline editing & Deliverables
+      document.getElementById('brief-fields').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-brief-key]');
+        if (inp) state.brief[inp.dataset.briefKey] = inp.value;
+      });
+
+      document.getElementById('deliv-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-deliv-id]');
+        if (!cb) return;
+        const d = state.deliverables.find(x => x.id === cb.dataset.delivId);
+        if (d) d.checked = cb.checked;
+      });
+
+      // Export Markdown
+      document.getElementById('btn-export-md-1').addEventListener('click', exportMarkdown);
+      document.getElementById('btn-export-md-2').addEventListener('click', exportMarkdown);
+
+      // Init
+      updateEngineStatus();
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>
